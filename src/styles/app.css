@@ -2237,6 +2237,12 @@ body {
 
 .chip--more {
   color: var(--text-faint);
+  /* 押すと畳んだものを選べる（T-48）。 */
+  cursor: pointer;
+}
+
+.chip--more:hover {
+  color: var(--text);
 }
 
 /* ---------- スクロールバーの ref マーカー（DESIGN.md §5.3） ---------- */

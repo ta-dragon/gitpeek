@@ -380,6 +380,10 @@ export const ja = {
     // detached HEAD の行に付ける印。ブランチ名が無い状態。
     detachedHead: "HEAD",
     moreRefs: (n: number) => `+${n}`,
+    // `+N` を押すと出す 1 段目のメニュー（T-48）。**チップの色が出ないので種類を前に書く。**
+    moreRefsHint: "押すと、畳んだものを選んで操作できます。",
+    refKind: { localBranch: "ブランチ", remoteBranch: "リモート", tag: "タグ" },
+    hiddenRef: (kind: string, name: string) => `${kind} ${name}`,
     // orphan ブランチのチップに付ける印と、その説明（ホバーで出る）。
     orphanMark: "⊥",
     orphanHint: "orphan ブランチ（他の履歴と繋がっていません）",

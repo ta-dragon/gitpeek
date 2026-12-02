@@ -36,6 +36,7 @@ import type {
   UiSettings,
 } from "../../lib/ipc";
 import { CommitRow } from "./CommitRow";
+import { hiddenRefLabel } from "../../lib/refChips";
 import { groupRefsBySha } from "./RefChips";
 import { ScrollbarRefMarkers } from "./ScrollbarRefMarkers";
 
@@ -134,6 +135,16 @@ export function CommitList({
   /** ref チップの右クリックメニュー（T-18）。**行とは対象が違う**ので別に持つ。 */
   const [chipMenu, setChipMenu] = useState<{
     entry: RefEntry;
+    sha: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  /**
+   * `+N` を押したときの 1 段目のメニュー（T-48）。**畳んだ ref を選ばせ**、選んだら同じ場所に
+   * その ref のいつものメニュー（`chipMenu`）を出す。
+   */
+  const [moreMenu, setMoreMenu] = useState<{
+    hidden: RefEntry[];
     sha: string;
     x: number;
     y: number;
@@ -600,6 +611,11 @@ export function CommitList({
                       onSelect(commit.sha, false);
                       setChipMenu({ entry, sha: commit.sha, x, y });
                     }}
+                    // チップの右クリックと同じく、**その行も選ぶ**（メニューの対象と選択をずらさない）。
+                    onRefMoreMenu={(hidden, x, y) => {
+                      onSelect(commit.sha, false);
+                      setMoreMenu({ hidden, sha: commit.sha, x, y });
+                    }}
                     onJumpSquash={jumpSquash}
                   />
                 </div>
@@ -633,6 +649,20 @@ export function CommitList({
             onNotice,
           )}
           onClose={() => setRowMenu(null)}
+        />
+      )}
+
+      {moreMenu !== null && (
+        <ContextMenu
+          x={moreMenu.x}
+          y={moreMenu.y}
+          items={moreMenu.hidden.map((entry) => ({
+            label: hiddenRefLabel(entry),
+            title: entry.name,
+            onSelect: () =>
+              setChipMenu({ entry, sha: moreMenu.sha, x: moreMenu.x, y: moreMenu.y }),
+          }))}
+          onClose={() => setMoreMenu(null)}
         />
       )}
 

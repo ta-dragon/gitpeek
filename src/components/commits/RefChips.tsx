@@ -1,11 +1,12 @@
 /**
  * コミットに乗っている ref のチップ（docs/DESIGN.md §6.3）。
  *
- * 行に収まらない場合は `+N` に畳み、ホバーで全件を出す。畳む判断は**幅の実測ではなく
+ * 行に収まらない場合は `+N` に畳み、ホバーで全件を出す。**`+N` を押すと畳んだものを選んで操作できる**（T-48）。畳む判断は**幅の実測ではなく
  * 件数**で行う。実測すると行ごとにレイアウトが発生し、仮想スクロールが目に見えて重くなる。
  */
 import { ja } from "../../i18n/ja";
 import type { RefEntry } from "../../lib/ipc";
+import { moreChipTitle, splitChips } from "../../lib/refChips";
 import { isHeadRef } from "../../lib/refTree";
 import { ContainmentMark } from "../common/ContainmentMark";
 
@@ -17,6 +18,7 @@ export function RefChips({
   headBranch,
   detachedHead,
   onContextMenu,
+  onMoreMenu,
   onJumpSquash,
 }: {
   refs: RefEntry[];
@@ -28,16 +30,25 @@ export function RefChips({
    * チップの右クリック（T-18）。**行の右クリックとは別のメニュー**を出す。
    *
    * 行はコミットに対する操作、チップはその ref に対する操作。
-   * `+N` に畳まれたぶんは対象にしない（どれを指しているか決まらない）。
    */
   onContextMenu: (entry: RefEntry, x: number, y: number) => void;
+  /**
+   * `+N` を押した（左でも右でも。T-48）。**畳んだものを選ばせてから**、選んだ ref のいつもの
+   * メニューを出す — `+N` だけではどれを指しているか決まらないため。
+   */
+  onMoreMenu: (hidden: RefEntry[], x: number, y: number) => void;
   /** 取り込まれているかの印のクリック（T-38）。squash コミットへ飛ぶ。 */
   onJumpSquash: (sha: string) => void;
 }) {
   if (refs.length === 0 && !detachedHead) return null;
 
-  const shown = refs.slice(0, MAX_CHIPS);
-  const hidden = refs.length - shown.length;
+  const { shown, hidden } = splitChips(refs, MAX_CHIPS);
+  // **行の選択・行のメニューへ流さない**（チップの右クリックと同じ扱い）。
+  const openMore = (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onMoreMenu(hidden, event.clientX, event.clientY);
+  };
 
   return (
     <span className="chips">
@@ -68,15 +79,14 @@ ${ja.commits.orphanHint}` : entry.name}
           {entry.shortName}
         </span>
       ))}
-      {hidden > 0 && (
+      {hidden.length > 0 && (
         <span
           className="chip chip--more"
-          title={refs
-            .slice(MAX_CHIPS)
-            .map((entry) => entry.shortName)
-            .join("\n")}
+          title={moreChipTitle(hidden)}
+          onClick={openMore}
+          onContextMenu={openMore}
         >
-          {ja.commits.moreRefs(hidden)}
+          {ja.commits.moreRefs(hidden.length)}
         </span>
       )}
     </span>

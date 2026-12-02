@@ -37,6 +37,8 @@ type Props = {
   onContextMenu: (sha: string, x: number, y: number) => void;
   /** ref チップの右クリック（T-18）。**行とは別のメニュー**。 */
   onRefContextMenu: (entry: RefEntry, x: number, y: number) => void;
+  /** `+N` を押した（T-48）。畳んだ ref を選ばせるメニューを出す。 */
+  onRefMoreMenu: (hidden: RefEntry[], x: number, y: number) => void;
   /** 取り込まれているかの印のクリック（T-38）。 */
   onJumpSquash: (sha: string) => void;
 };
@@ -56,6 +58,7 @@ export const CommitRow = memo(function CommitRow({
   onSelect,
   onContextMenu,
   onRefContextMenu,
+  onRefMoreMenu,
   onJumpSquash,
 }: Props) {
   const absolute = absoluteTimeDetailed(commit.commitTime);
@@ -84,6 +87,7 @@ export const CommitRow = memo(function CommitRow({
           headBranch={headBranch}
           detachedHead={detachedHead}
           onContextMenu={onRefContextMenu}
+          onMoreMenu={onRefMoreMenu}
           onJumpSquash={onJumpSquash}
         />
         <span className="crow__text" title={commit.subject}>
